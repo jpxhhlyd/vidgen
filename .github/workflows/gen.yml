@@ -22,6 +22,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: gen
+  cancel-in-progress: false
+
 jobs:
   gen:
     runs-on: ubuntu-latest

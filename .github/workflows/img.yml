@@ -1,0 +1,54 @@
+name: img
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "image prompt"
+        required: true
+      tag:
+        description: "output tag"
+        required: true
+      model:
+        description: "flux | turbo"
+        default: "flux"
+      width:
+        description: "width"
+        default: "1024"
+      height:
+        description: "height"
+        default: "1024"
+      seed:
+        description: "seed"
+        default: "0"
+
+permissions:
+  contents: write
+
+jobs:
+  img:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: generate image
+        env:
+          PROMPT: ${{ inputs.prompt }}
+          TAG: ${{ inputs.tag }}
+          MODEL: ${{ inputs.model }}
+          WIDTH: ${{ inputs.width }}
+          HEIGHT: ${{ inputs.height }}
+          SEED: ${{ inputs.seed }}
+        run: |
+          python img.py --prompt "$PROMPT" --out "out/img_$TAG.jpg" --model "$MODEL" --width "$WIDTH" --height "$HEIGHT" --seed "$SEED"
+      - name: commit result
+        if: always()
+        run: |
+          git config user.email actions@users.noreply.github.com
+          git config user.name github-actions
+          git add -A out || true
+          git commit -m "img ${{ inputs.tag }}" || true
+          git push || true

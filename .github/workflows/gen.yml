@@ -1,0 +1,46 @@
+name: gen
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "motion prompt"
+        required: true
+      image:
+        description: "image path in repo (e.g. input/pic.jpg)"
+        required: true
+      space:
+        description: "upsampler | presales"
+        default: "upsampler"
+      tag:
+        description: "output tag (filename)"
+        required: true
+      seed:
+        description: "seed"
+        default: "42"
+
+permissions:
+  contents: write
+
+jobs:
+  gen:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install
+        run: pip install gradio_client
+      - name: generate
+        run: |
+          python gen.py --image "${{ inputs.image }}" --prompt "${{ inputs.prompt }}" --space "${{ inputs.space }}" --out "out/${{ inputs.tag }}.mp4" --seed "${{ inputs.seed }}"
+      - name: commit result
+        if: always()
+        run: |
+          git config user.email actions@users.noreply.github.com
+          git config user.name github-actions
+          git add -A out || true
+          git commit -m "out ${{ inputs.tag }}" || true
+          git push || true

@@ -105,7 +105,11 @@ def main():
         path = res[0] if isinstance(res, (list, tuple)) else res
 
     os.makedirs(os.path.dirname(a.out), exist_ok=True)
-    shutil.copy(path, a.out)
+    if isinstance(path, str) and path.startswith("data:"):
+        b64 = path.split(",", 1)[1]
+        open(a.out, "wb").write(base64.b64decode(b64))
+    else:
+        shutil.copy(path, a.out)
     print("saved", a.out, os.path.getsize(a.out))
 
 

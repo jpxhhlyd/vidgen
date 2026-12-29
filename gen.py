@@ -4,6 +4,22 @@ import os
 import shutil
 
 
+def _pick(res):
+    if isinstance(res, str):
+        return res
+    if isinstance(res, dict):
+        for k in ("video", "path", "file", "url", "name"):
+            v = res.get(k)
+            if isinstance(v, str):
+                return v
+        for v in res.values():
+            if isinstance(v, str):
+                return v
+    if isinstance(res, (list, tuple)) and res:
+        return _pick(res[0])
+    return res
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--image", required=True)
@@ -47,7 +63,7 @@ def main():
             image_b64=b64, prompt=a.prompt, steps=6, negative_prompt="",
             duration_seconds=3.5, guidance_scale=1, guidance_scale_2=1,
             seed=a.seed, randomize_seed=True, api_name="/generate_video")
-        path = res if isinstance(res, str) else res[0]
+        path = _pick(res)
     elif a.space == "lora":
         c = Client("Ridinthatjawn/Wan_2.2_I2V_14B_Custom_Lora", verbose=False)
         kw = dict(my1_repo="", my1_high="(None)", my1_hs=1.0, my1_low="(None)", my1_ls=1.0,

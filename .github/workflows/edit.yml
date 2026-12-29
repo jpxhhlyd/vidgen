@@ -1,0 +1,53 @@
+name: edit
+
+on:
+  workflow_dispatch:
+    inputs:
+      prompt:
+        description: "edit prompt"
+        required: true
+      image:
+        description: "image path in repo (e.g. input/pic.jpg)"
+        required: true
+      tag:
+        description: "output tag (filename)"
+        required: true
+      seed:
+        description: "seed"
+        default: "7"
+      height:
+        description: "height"
+        default: "1120"
+      width:
+        description: "width"
+        default: "896"
+
+permissions:
+  contents: write
+
+concurrency:
+  group: edit
+  cancel-in-progress: false
+
+jobs:
+  edit:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: install
+        run: pip install gradio_client
+      - name: edit
+        run: |
+          python edit.py --image "${{ inputs.image }}" --prompt "${{ inputs.prompt }}" --out "out/${{ inputs.tag }}.jpg" --seed "${{ inputs.seed }}" --height "${{ inputs.height }}" --width "${{ inputs.width }}"
+      - name: commit result
+        if: always()
+        run: |
+          git config user.email actions@users.noreply.github.com
+          git config user.name github-actions
+          git add -A out || true
+          git commit -m "edit ${{ inputs.tag }}" || true
+          git push || true

@@ -42,7 +42,7 @@ def main():
         path = res[0] if isinstance(res, (list, tuple)) else res
     elif a.space == "prithiv":
         c = Client("prithivMLmods/Wan2.2-Fast", verbose=False)
-        b64 = base64.b64encode(open(a.image, "rb").read()).decode()
+        b64 = "data:image/jpeg;base64," + base64.b64encode(open(a.image, "rb").read()).decode()
         res = c.predict(
             image_b64=b64, prompt=a.prompt, steps=6, negative_prompt="",
             duration_seconds=3.5, guidance_scale=1, guidance_scale_2=1,
@@ -50,11 +50,18 @@ def main():
         path = res if isinstance(res, str) else res[0]
     elif a.space == "lora":
         c = Client("Ridinthatjawn/Wan_2.2_I2V_14B_Custom_Lora", verbose=False)
+        kw = dict(my1_repo="", my1_high="(None)", my1_hs=1.0, my1_low="(None)", my1_ls=1.0,
+                  my2_repo="", my2_high="(None)", my2_hs=1.0, my2_low="(None)", my2_ls=1.0,
+                  my3_repo="", my3_high="(None)", my3_hs=1.0, my3_low="(None)", my3_ls=1.0,
+                  my4_repo="", my4_high="(None)", my4_hs=1.0, my4_low="(None)", my4_ls=1.0,
+                  my5_repo="", my5_high="(None)", my5_hs=1.0, my5_low="(None)", my5_ls=1.0)
         res = c.predict(
             input_image=handle_file(a.image), last_image=None, prompt=a.prompt, steps=6,
             negative_prompt="", duration_seconds=3.5, guidance_scale=1, guidance_scale_2=1,
-            seed=a.seed, randomize_seed=True, quality=5, scheduler="UniPCMultistep",
-            flow_shift=3.0, frame_multiplier=16, api_name="/generate_video")
+            seed=a.seed, randomize_seed=True, quality=6, scheduler="UniPCMultistep",
+            flow_shift=3.0, frame_multiplier=16, safe_mode=False,
+            speed_preset="Built-in Lightning · 6 steps (balanced)", speed_high_scale=1.0,
+            speed_low_scale=1.0, video_component=True, api_name="/generate_video", **kw)
         path = res[0]
     elif a.space == "ltx":
         c = Client("Lightricks/ltx-video-distilled", verbose=False)
